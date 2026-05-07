@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Démarrer un projet — Pierre Mpolet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#020d18; --bg2:#060f1c; --bg3:#0a1525;
+      --accent:#00b4d8; --accent2:#0077a8;
+      --text:#e8f4f8; --text2:#7a9db0;
+      --glass:rgba(0,30,50,0.5); --border:rgba(0,180,216,0.18);
+      --glow:rgba(0,180,216,0.25);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Syne',sans-serif;
+      background:var(--bg);color:var(--text);
+      min-height:100vh;overflow-x:hidden;cursor:none;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(0,180,216,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 90% 80%, rgba(0,119,168,0.05) 0%, transparent 60%);
+      background-color:var(--bg);
+    }
+
+    /* CURSOR */
+    #cursor{
+      position:fixed;width:12px;height:12px;border-radius:50%;
+      background:var(--accent);box-shadow:0 0 16px 4px var(--accent);
+      pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+      transition:width .2s,height .2s;
+    }
+
+    /* SCROLL PROGRESS */
+    #progress{
+      position:fixed;top:0;left:0;height:3px;width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      z-index:1000;transition:width .1s;
+    }
+
+    /* NAV */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:900;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:18px 48px;
+      background:rgba(2,13,24,0.85);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-logo{
+      font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;
+      color:var(--text);text-decoration:none;
+    }
+    .nav-logo span{color:var(--accent);font-style:italic}
+    .nav-back{
+      display:flex;align-items:center;gap:8px;
+      font-size:.75rem;font-weight:700;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--text2);text-decoration:none;
+      transition:color .3s;cursor:none;
+    }
+    .nav-back:hover{color:var(--accent)}
+    @media(max-width:600px){nav{padding:16px 20px}}
+
+    /* HERO */
+    .hero{
+      padding:140px 24px 60px;text-align:center;
+      max-width:700px;margin:0 auto;
+    }
+    .hero-tag{
+      font-size:.68rem;font-weight:700;letter-spacing:.25em;
+      text-transform:uppercase;color:var(--accent);
+      margin-bottom:20px;display:block;
+      opacity:0;animation:fadeUp .8s .2s forwards;
+    }
+    .hero-title{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(2.2rem,6vw,4rem);font-weight:700;
+      line-height:1.1;margin-bottom:20px;
+      opacity:0;animation:fadeUp .8s .4s forwards;
+    }
+    .hero-title em{font-style:italic;color:var(--accent)}
+    .hero-sub{
+      font-size:1rem;color:var(--text2);line-height:1.8;
+      max-width:520px;margin:0 auto 40px;
+      opacity:0;animation:fadeUp .8s .6s forwards;
+    }
+
+    /* STEPS */
+    .steps{
+      display:flex;justify-content:center;gap:0;
+      margin-bottom:60px;
+      opacity:0;animation:fadeUp .8s .8s forwards;
+    }
+    .step{
+      display:flex;flex-direction:column;align-items:center;
+      position:relative;
+    }
+    .step:not(:last-child)::after{
+      content:'';position:absolute;top:18px;left:calc(50% + 18px);
+      width:60px;height:1px;background:var(--border);
+    }
+    @media(max-width:500px){.step:not(:last-child)::after{width:30px}}
+    .step-dot{
+      width:36px;height:36px;border-radius:50%;
+      border:1.5px solid var(--border);
+      background:var(--glass);
+      display:flex;align-items:center;justify-content:center;
+      font-size:.7rem;font-weight:700;color:var(--text2);
+      margin-bottom:8px;transition:all .3s;
+    }
+    .step.active .step-dot{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border-color:transparent;color:#fff;
+      box-shadow:0 0 20px var(--glow);
+    }
+    .step.done .step-dot{background:rgba(0,180,216,0.15);border-color:var(--accent);color:var(--accent)}
+    .step-label{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);width:80px;text-align:center}
+    .step.active .step-label{color:var(--accent)}
+
+    /* FORM CONTAINER */
+    .form-wrap{
+      max-width:680px;margin:0 auto;
+      padding:0 24px 100px;
+    }
+
+    /* STEP PANELS */
+    .panel{display:none}
+    .panel.active{display:block;animation:fadeUp .5s ease forwards}
+
+    /* QUESTION CARD */
+    .q-card{
+      background:var(--glass);border:1px solid var(--border);
+      backdrop-filter:blur(16px);border-radius:20px;
+      padding:40px 36px;margin-bottom:20px;
+    }
+    @media(max-width:500px){.q-card{padding:28px 20px}}
+    .q-label{
+      font-size:.65rem;font-weight:700;letter-spacing:.2em;
+      text-transform:uppercase;color:var(--accent);margin-bottom:12px;
+    }
+    .q-title{
+      font-family:'Playfair Display',serif;
+      font-size:1.4rem;font-weight:700;color:var(--text);
+      margin-bottom:8px;line-height:1.3;
+    }
+    .q-hint{font-size:.85rem;color:var(--text2);margin-bottom:28px;line-height:1.6}
+
+    /* OPTIONS GRID */
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:500px){.options{grid-template-columns:1fr}}
+    .options.single{grid-template-columns:1fr}
+    .opt{
+      padding:16px 20px;border-radius:12px;
+      border:1.5px solid var(--border);
+      background:rgba(0,180,216,0.02);
+      color:var(--text2);font-family:'Syne',sans-serif;
+      font-size:.88rem;font-weight:600;
+      cursor:none;transition:all .25s;text-align:left;
+      display:flex;align-items:center;gap:12px;
+    }
+    .opt:hover{border-color:var(--accent);color:var(--text);background:rgba(0,180,216,0.06)}
+    .opt.selected{
+      border-color:var(--accent);color:var(--text);
+      background:rgba(0,180,216,0.1);
+      box-shadow:0 0 0 3px rgba(0,180,216,0.1);
+    }
+    .opt-icon{
+      width:36px;height:36px;border-radius:8px;flex-shrink:0;
+      background:rgba(0,180,216,0.08);
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.1rem;
+    }
+    .opt.selected .opt-icon{background:rgba(0,180,216,0.2)}
+
+    /* TEXT INPUT */
+    .form-input,.form-textarea{
+      width:100%;padding:16px 20px;border-radius:12px;
+      border:1.5px solid var(--border);
+      background:rgba(0,180,216,0.03);
+      color:var(--text);font-family:'Syne',sans-serif;font-size:.95rem;
+      outline:none;transition:border .3s,box-shadow .3s;resize:none;
+    }
+    .form-input:focus,.form-textarea:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(0,180,216,0.12);
+    }
+    .form-textarea{height:120px}
+    .form-input::placeholder,.form-textarea::placeholder{color:var(--text2)}
+
+    /* BUDGET SLIDER */
+    .budget-display{
+      text-align:center;margin-bottom:20px;
+    }
+    .budget-amount{
+      font-family:'Playfair Display',serif;
+      font-size:2.5rem;font-weight:700;color:var(--accent);
+    }
+    .budget-currency{font-size:1rem;color:var(--text2);margin-left:4px}
+    input[type=range]{
+      width:100%;height:4px;border-radius:2px;
+      -webkit-appearance:none;appearance:none;
+      background:linear-gradient(90deg,var(--accent) 0%,var(--border) 0%);
+      cursor:none;outline:none;
+    }
+    input[type=range]::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      width:22px;height:22px;border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 12px var(--glow);cursor:none;
+    }
+    .budget-labels{
+      display:flex;justify-content:space-between;
+      font-size:.65rem;color:var(--text2);margin-top:8px;
+      letter-spacing:.05em;
+    }
+
+    /* NAV BUTTONS */
+    .btn-row{
+      display:flex;gap:12px;justify-content:space-between;
+      margin-top:28px;
+    }
+    .btn-next{
+      flex:1;padding:17px;border:none;border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;font-family:'Syne',sans-serif;font-size:.88rem;
+      font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+      cursor:none;box-shadow:0 6px 28px var(--glow);
+      transition:transform .3s,box-shadow .3s;
+    }
+    .btn-next:hover{transform:translateY(-2px);box-shadow:0 10px 40px var(--glow)}
+    .btn-next:disabled{opacity:.4;transform:none}
+    .btn-prev{
+      padding:17px 24px;border-radius:14px;
+      border:1.5px solid var(--border);background:transparent;
+      color:var(--text2);font-family:'Syne',sans-serif;
+      font-size:.88rem;font-weight:700;cursor:none;transition:all .3s;
+    }
+    .btn-prev:hover{border-color:var(--accent);color:var(--accent)}
+
+    /* SUCCESS */
+    .success{
+      text-align:center;padding:60px 24px;
+      display:none;animation:fadeUp .8s ease forwards;
+    }
+    .success-icon{
+      width:80px;height:80px;border-radius:50%;margin:0 auto 28px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+      font-size:2rem;box-shadow:0 0 40px var(--glow);
+    }
+    .success-title{
+      font-family:'Playfair Display',serif;font-size:2rem;
+      font-weight:700;margin-bottom:16px;
+    }
+    .success-title em{font-style:italic;color:var(--accent)}
+    .success-sub{font-size:1rem;color:var(--text2);line-height:1.8;max-width:480px;margin:0 auto 36px}
+    .success-detail{
+      background:var(--glass);border:1px solid var(--border);
+      border-radius:16px;padding:24px 28px;
+      max-width:420px;margin:0 auto 36px;text-align:left;
+    }
+    .success-detail-row{
+      display:flex;align-items:center;gap:12px;
+      font-size:.88rem;color:var(--text2);padding:8px 0;
+      border-bottom:1px solid var(--border);
+    }
+    .success-detail-row:last-child{border-bottom:none}
+    .success-detail-row span:first-child{color:var(--accent);font-size:1.1rem}
+    .btn-wa{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:16px 32px;border-radius:50px;
+      background:#25d366;color:#fff;
+      font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;
+      text-decoration:none;cursor:none;
+      box-shadow:0 4px 24px rgba(37,211,102,.4);
+      transition:transform .3s,box-shadow .3s;
+    }
+    .btn-wa:hover{transform:translateY(-3px);box-shadow:0 8px 40px rgba(37,211,102,.6)}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+    ::selection{background:var(--accent);color:#fff}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px}
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="progress"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">pierre<span>mpolet</span></a>
+  <a href="index.html" class="nav-back">← Retour au site</a>
+</nav>
+
+<div class="hero">
+  <span class="hero-tag">✦ Nouveau projet</span>
+  <h1 class="hero-title">Parlons de votre <em>projet.</em></h1>
+  <p class="hero-sub">Répondez à ces quelques questions — ça prend 2 minutes. Je vous reviens personnellement sous 24h avec une proposition adaptée.</p>
+
+  <div class="steps" id="steps">
+    <div class="step active" data-step="1">
+      <div class="step-dot">1</div>
+      <div class="step-label">Votre projet</div>
+    </div>
+    <div class="step" data-step="2">
+      <div class="step-dot">2</div>
+      <div class="step-label">Vos besoins</div>
+    </div>
+    <div class="step" data-step="3">
+      <div class="step-dot">3</div>
+      <div class="step-label">Budget & délai</div>
+    </div>
+    <div class="step" data-step="4">
+      <div class="step-dot">4</div>
+      <div class="step-label">Contact</div>
+    </div>
+  </div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- STEP 1 — Type de projet -->
+  <div class="panel active" id="panel-1">
+    <div class="q-card">
+      <p class="q-label">Étape 1 / 4</p>
+      <h2 class="q-title">Quel type de projet avez-vous ?</h2>
+      <p class="q-hint">Choisissez ce qui correspond le mieux à votre besoin.</p>
+      <div class="options" id="q1">
+        <button class="opt" data-val="Site vitrine"><span class="opt-icon">🌐</span>Site vitrine</button>
+        <button class="opt" data-val="Application web"><span class="opt-icon">⚡</span>Application web</button>
+        <button class="opt" data-val="E-Commerce"><span class="opt-icon">🛒</span>E-Commerce</button>
+        <button class="opt" data-val="Refonte de site"><span class="opt-icon">🔄</span>Refonte de site</button>
+        <button class="opt" data-val="Stratégie digitale"><span class="opt-icon">📈</span>Stratégie digitale</button>
+        <button class="opt" data-val="Autre"><span class="opt-icon">💡</span>Autre / Je ne sais pas encore</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <div></div>
+      <button class="btn-next" id="next1" onclick="nextStep(1)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 — Besoins -->
+  <div class="panel" id="panel-2">
+    <div class="q-card">
+      <p class="q-label">Étape 2 / 4</p>
+      <h2 class="q-title">Décrivez votre projet en quelques mots.</h2>
+      <p class="q-hint">Qui êtes-vous ? Quel problème voulez-vous résoudre ? Pas besoin d'être technique.</p>
+      <textarea class="form-textarea" id="q2" placeholder="Ex : Je suis consultante RSE et j'ai besoin d'un site vitrine pour présenter mes services et attirer des clients en France..." style="height:150px" oninput="checkStep2()"></textarea>
+    </div>
+
+    <div class="q-card">
+      <p class="q-label">Services souhaités</p>
+      <h2 class="q-title">Qu'est-ce qui vous intéresse ?</h2>
+      <p class="q-hint">Vous pouvez choisir plusieurs options.</p>
+      <div class="options" id="q2b">
+        <button class="opt" data-val="Design UX/UI" onclick="toggleOpt(this)"><span class="opt-icon">✦</span>Design UX/UI</button>
+        <button class="opt" data-val="Développement" onclick="toggleOpt(this)"><span class="opt-icon">💻</span>Développement</button>
+        <button class="opt" data-val="SEO" onclick="toggleOpt(this)"><span class="opt-icon">🔍</span>SEO & Visibilité</button>
+        <button class="opt" data-val="Stratégie" onclick="toggleOpt(this)"><span class="opt-icon">🎯</span>Stratégie digitale</button>
+        <button class="opt" data-val="Maintenance" onclick="toggleOpt(this)"><span class="opt-icon">🛠</span>Maintenance</button>
+        <button class="opt" data-val="Formation" onclick="toggleOpt(this)"><span class="opt-icon">🎓</span>Formation / Conseil</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-prev" onclick="prevStep(2)">← Retour</button>
+      <button class="btn-next" id="next2" onclick="nextStep(2)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 — Budget & délai -->
+  <div class="panel" id="panel-3">
+    <div class="q-card">
+      <p class="q-label">Étape 3 / 4</p>
+      <h2 class="q-title">Quel est votre budget approximatif ?</h2>
+      <p class="q-hint">Pas d'engagement — juste pour vous proposer la solution adaptée.</p>
+      <div class="budget-display">
+        <span class="budget-amount" id="budgetVal">150 000</span>
+        <span class="budget-currency">FCFA</span>
+      </div>
+      <input type="range" id="budget" min="0" max="10" value="3" oninput="updateBudget(this.value)"/>
+      <div class="budget-labels">
+        <span>50K</span><span>200K</span><span>500K</span><span>1M+</span>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <p class="q-label">Délai souhaité</p>
+      <h2 class="q-title">Quand souhaitez-vous lancer ?</h2>
+      <div class="options" id="q3">
+        <button class="opt" data-val="Urgent (- 2 semaines)"><span class="opt-icon">🔥</span>Urgent (- 2 sem.)</button>
+        <button class="opt" data-val="1 mois"><span class="opt-icon">📅</span>Dans 1 mois</button>
+        <button class="opt" data-val="2-3 mois"><span class="opt-icon">🗓</span>2 à 3 mois</button>
+        <button class="opt" data-val="Pas de contrainte"><span class="opt-icon">😌</span>Pas de contrainte</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-prev" onclick="prevStep(3)">← Retour</button>
+      <button class="btn-next" id="next3" onclick="nextStep(3)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 — Contact -->
+  <div class="panel" id="panel-4">
+    <div class="q-card">
+      <p class="q-label">Étape 4 / 4 — Dernière étape !</p>
+      <h2 class="q-title">Comment vous contacter ?</h2>
+      <p class="q-hint">Je vous réponds personnellement sous 24h.</p>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div>
+          <p class="q-label" style="margin-bottom:8px">Votre nom</p>
+          <input class="form-input" id="q4name" type="text" placeholder="Prénom et Nom" oninput="checkStep4()"/>
+        </div>
+        <div>
+          <p class="q-label" style="margin-bottom:8px">Email</p>
+          <input class="form-input" id="q4email" type="email" placeholder="votre@email.com" oninput="checkStep4()"/>
+        </div>
+        <div>
+          <p class="q-label" style="margin-bottom:8px">WhatsApp <span style="color:var(--text2);font-weight:400;text-transform:none;letter-spacing:0">(optionnel)</span></p>
+          <input class="form-input" id="q4wa" type="tel" placeholder="+237 6XX XXX XXX"/>
+        </div>
+        <div>
+          <p class="q-label" style="margin-bottom:8px">Un dernier mot ? <span style="color:var(--text2);font-weight:400;text-transform:none;letter-spacing:0">(optionnel)</span></p>
+          <textarea class="form-textarea" id="q4msg" placeholder="Questions, précisions, contexte supplémentaire..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-prev" onclick="prevStep(4)">← Retour</button>
+      <button class="btn-next" id="next4" onclick="submitForm()" disabled>✦ &nbsp;Envoyer mon projet</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success" id="success">
+    <div class="success-icon">✦</div>
+    <h2 class="success-title">Message <em>reçu !</em></h2>
+    <p class="success-sub">Merci pour votre confiance. J'ai bien reçu votre demande et je vous reviens personnellement sous 24h avec une proposition adaptée à votre projet.</p>
+    <div class="success-detail" id="recap"></div>
+    <a href="https://wa.me/237676299289" class="btn-wa" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9.37 3 4 8.37 4 15c0 2.39.68 4.62 1.86 6.52L4 29l7.72-1.83A12.93 12.93 0 0016 28c6.63 0 12-5.37 12-12S22.63 3 16 3zm0 22a10.93 10.93 0 01-5.58-1.53l-.4-.24-4.09.97.98-3.97-.26-.41A10.94 10.94 0 015.06 15C5.06 9.49 9.49 5.06 16 5.06S26.94 9.49 26.94 16 22.51 25 16 25zm6.01-8.17c-.33-.17-1.95-.96-2.25-1.07-.3-.11-.52-.17-.74.17-.22.33-.85 1.07-1.04 1.29-.19.22-.38.25-.71.08-.33-.17-1.4-.52-2.67-1.65-.99-.88-1.65-1.97-1.85-2.3-.19-.33-.02-.51.15-.67.15-.15.33-.38.5-.57.17-.19.22-.33.33-.55.11-.22.06-.41-.03-.57-.08-.17-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.71s1.17 3.14 1.33 3.36c.17.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.62-.09 1.95-.8 2.22-1.57.27-.77.27-1.43.19-1.57-.08-.14-.3-.22-.63-.39z"/></svg>
+      Me contacter sur WhatsApp
+    </a>
+  </div>
+
+</div>
+
+<script>
+  // CURSOR
+  const cur = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('button,a,input,textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => { cur.style.width='20px';cur.style.height='20px'; });
+    el.addEventListener('mouseleave', () => { cur.style.width='12px';cur.style.height='12px'; });
+  });
+
+  // SCROLL PROGRESS
+  window.addEventListener('scroll', () => {
+    const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progress').style.width = Math.min(pct,100) + '%';
+  });
+
+  // STATE
+  let currentStep = 1;
+  const answers = { type:'', description:'', services:[], budget:'150 000 FCFA', delai:'', name:'', email:'', wa:'', msg:'' };
+
+  // BUDGET VALUES
+  const budgetSteps = ['50 000','75 000','100 000','150 000','200 000','300 000','500 000','750 000','1 000 000','1 500 000','2 000 000+'];
+  function updateBudget(val) {
+    const amount = budgetSteps[val];
+    document.getElementById('budgetVal').textContent = amount;
+    answers.budget = amount + ' FCFA';
+    const pct = (val / 10) * 100;
+    document.getElementById('budget').style.background =
+      `linear-gradient(90deg, var(--accent) ${pct}%, var(--border) ${pct}%)`;
+  }
+  updateBudget(3);
+
+  // SINGLE SELECT
+  document.querySelectorAll('#q1 .opt, #q3 .opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('.options');
+      group.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (group.id === 'q1') { answers.type = btn.dataset.val; checkStep1(); }
+      if (group.id === 'q3') { answers.delai = btn.dataset.val; checkStep3(); }
+    });
+  });
+
+  // MULTI SELECT
+  function toggleOpt(btn) {
+    btn.classList.toggle('selected');
+    answers.services = [...document.querySelectorAll('#q2b .opt.selected')].map(b => b.dataset.val);
+  }
+
+  // VALIDATION
+  function checkStep1() { document.getElementById('next1').disabled = !answers.type; }
+  function checkStep2() {
+    const val = document.getElementById('q2').value.trim();
+    answers.description = val;
+    document.getElementById('next2').disabled = val.length < 10;
+  }
+  function checkStep3() { document.getElementById('next3').disabled = !answers.delai; }
+  function checkStep4() {
+    const name = document.getElementById('q4name').value.trim();
+    const email = document.getElementById('q4email').value.trim();
+    document.getElementById('next4').disabled = !(name && email.includes('@'));
+  }
+
+  // NAVIGATION
+  function nextStep(from) {
+    if (from === 2) { answers.description = document.getElementById('q2').value.trim(); }
+    goToStep(from + 1);
+  }
+  function prevStep(from) { goToStep(from - 1); }
+
+  function goToStep(n) {
+    document.getElementById('panel-' + currentStep).classList.remove('active');
+    document.querySelectorAll('.step').forEach(s => {
+      const sn = parseInt(s.dataset.step);
+      s.classList.remove('active','done');
+      if (sn === n) s.classList.add('active');
+      else if (sn < n) s.classList.add('done');
+    });
+    currentStep = n;
+    document.getElementById('panel-' + n).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // SUBMIT
+  function submitForm() {
+    answers.name    = document.getElementById('q4name').value.trim();
+    answers.email   = document.getElementById('q4email').value.trim();
+    answers.wa      = document.getElementById('q4wa').value.trim();
+    answers.msg     = document.getElementById('q4msg').value.trim();
+
+    // Hide form panels
+    document.getElementById('panel-4').classList.remove('active');
+    document.querySelector('.steps').style.display = 'none';
+
+    // Build recap
+    const recap = document.getElementById('recap');
+    const rows = [
+      ['👤', answers.name],
+      ['📧', answers.email],
+      ['🎯', answers.type],
+      ['💰', answers.budget],
+      ['📅', answers.delai],
+    ];
+    if (answers.wa) rows.splice(2, 0, ['📱', answers.wa]);
+    recap.innerHTML = rows.map(([icon, val]) =>
+      `<div class="success-detail-row"><span>${icon}</span><span>${val}</span></div>`
+    ).join('');
+
+    // Show success
+    const s = document.getElementById('success');
+    s.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // WhatsApp pre-fill
+    const wa = document.querySelector('.btn-wa');
+    const msg = encodeURIComponent(
+      `Bonjour Pierre ! 👋\n\nJe viens de remplir votre questionnaire.\n\n` +
+      `👤 ${answers.name}\n📧 ${answers.email}\n` +
+      `🎯 Projet : ${answers.type}\n💰 Budget : ${answers.budget}\n📅 Délai : ${answers.delai}\n\n` +
+      `${answers.description ? '📝 ' + answers.description.substring(0,200) : ''}`
+    );
+    wa.href = `https://wa.me/237676299289?text=${msg}`;
+  }
+</script>
+</body>
+</html>
